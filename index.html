@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docker for Beginners — The Mental Models That Actually Stick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#1a1208;--ink-2:#3d3020;--ink-3:#7a6a55;--ink-4:#b8a898;
+  --paper:#faf7f2;--paper-2:#f2ece0;--paper-3:#e8dfc8;
+  --accent:#c84b11;--accent-light:#fdf0e8;
+  --blue:#1a4a8a;--blue-light:#e8f0fc;
+  --green:#1a5c2e;--green-light:#e8f5ec;
+  --red:#8a1a1a;--red-light:#fce8e8;
+  --gold:#8a6200;--gold-light:#fdf8e8;
+  --rule:#d4c8b0;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:19px;line-height:1.85;font-weight:300;}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0%;z-index:100;transition:width .15s linear;}
+nav{position:sticky;top:0;z-index:50;background:rgba(250,247,242,0.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;}
+.nav-brand{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--accent);}
+.nav-links{display:flex;gap:1.5rem;}
+.nav-links a{font-size:0.8rem;color:var(--ink-3);text-decoration:none;letter-spacing:.04em;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover{color:var(--accent);}
+.hero{max-width:860px;margin:0 auto;padding:5rem 2rem 3rem;}
+.hero-tag{display:inline-block;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;border-bottom:2px solid var(--accent);padding-bottom:2px;margin-bottom:1.5rem;}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.5rem);font-weight:900;line-height:1.1;color:var(--ink);letter-spacing:-.02em;margin-bottom:1.2rem;}
+h1 em{font-style:italic;color:var(--accent);}
+.hero-sub{font-size:1.1rem;color:var(--ink-3);line-height:1.6;max-width:620px;margin-bottom:2rem;font-weight:300;}
+.hero-meta{display:flex;align-items:center;gap:1.5rem;font-size:.85rem;color:var(--ink-4);border-top:1px solid var(--rule);padding-top:1.2rem;}
+.hero-meta strong{color:var(--ink-2);}
+.dot{width:4px;height:4px;border-radius:50%;background:var(--rule);}
+.article-body{max-width:720px;margin:0 auto;padding:0 2rem 6rem;}
+h2{font-family:'Playfair Display',serif;font-size:1.85rem;font-weight:700;line-height:1.2;color:var(--ink);letter-spacing:-.02em;margin:3.5rem 0 1rem;padding-top:2rem;border-top:1px solid var(--rule);}
+h2 .num{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-family:'Source Serif 4',serif;font-weight:600;margin-bottom:.4rem;}
+h3{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--ink-2);margin:2rem 0 .6rem;}
+p{margin-bottom:1.3rem;}
+strong{font-weight:600;color:var(--ink-2);}
+em{font-style:italic;}
+code{font-family:'JetBrains Mono',monospace;font-size:.82em;background:var(--paper-3);padding:.15em .4em;border-radius:3px;color:var(--accent);}
+pre{background:#1c1710;border-radius:8px;padding:1.4rem 1.6rem;margin:1.8rem 0;overflow-x:auto;position:relative;}
+pre .lbl{position:absolute;top:.7rem;right:1rem;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#6b5f4a;font-family:'JetBrains Mono',monospace;}
+pre code{font-family:'JetBrains Mono',monospace;font-size:.83rem;background:none;padding:0;color:#e8dfc8;line-height:1.75;}
+.c{color:#6b7f5a;}.k{color:#e8a87c;}.s{color:#a8d8a8;}.cm{color:#7ec8e3;}.f{color:#d4a8e8;}.ac{color:#f0c070;}.er{color:#f08080;}.ok{color:#80d880;}
+blockquote{border-left:3px solid var(--accent);margin:2rem 0;padding:.8rem 1.5rem;background:var(--accent-light);border-radius:0 6px 6px 0;}
+blockquote p{color:var(--ink-2);font-style:italic;margin:0;font-size:1.05rem;}
+.callout{border:1px solid;border-radius:8px;padding:1.2rem 1.5rem;margin:2rem 0;}
+.ci{border-color:#b8d0f0;background:var(--blue-light);}
+.ci .ct{color:var(--blue);}
+.cw{border-color:#f0d878;background:var(--gold-light);}
+.cw .ct{color:var(--gold);}
+.cs{border-color:#a8d8a8;background:var(--green-light);}
+.cs .ct{color:var(--green);}
+.ct{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-bottom:.4rem;}
+.callout p{margin:0;font-size:.95rem;color:var(--ink-2);}
+ul,ol{padding-left:1.6rem;margin-bottom:1.3rem;}
+li{margin-bottom:.4rem;}
+ul li::marker{color:var(--accent);}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:2rem 0;}
+.cmp-col{background:var(--paper);}
+.cmp-hd{padding:.7rem 1.2rem;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+.cmp-hd.bad{background:var(--red-light);color:var(--red);}
+.cmp-hd.good{background:var(--green-light);color:var(--green);}
+.cmp-col pre{border-radius:0;margin:0;}
+.vs{margin:3rem 0;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--paper-2);}
+.vs-hd{background:var(--ink);color:var(--paper);padding:.8rem 1.4rem;display:flex;align-items:center;gap:.8rem;}
+.vs-icon{width:28px;height:28px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:white;flex-shrink:0;}
+.vs-title{font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-family:'Source Serif 4',serif;font-weight:600;color:#b8a898;}
+.vs-body{padding:1.4rem;}
+.vs-body p{font-size:.85rem;color:var(--ink-3);margin-top:.6rem;font-style:italic;margin-bottom:0;}
+svg{width:100%;display:block;}
+.pq{font-family:'Playfair Display',serif;font-size:1.4rem;font-style:italic;font-weight:400;color:var(--ink-2);line-height:1.4;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);padding:1.2rem 0;margin:2.5rem 0;text-align:center;}
+.tbl{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.9rem;}
+.tbl th{background:var(--ink);color:#e8dfc8;padding:.6rem 1rem;text-align:left;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-family:'Source Serif 4',serif;font-weight:600;}
+.tbl td{padding:.7rem 1rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:nth-child(even) td{background:var(--paper-2);}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.79rem;color:var(--accent);white-space:nowrap;}
+.tbl td:last-child{color:var(--ink-2);}
+.toc{background:var(--paper-2);border:1px solid var(--rule);border-radius:10px;padding:1.6rem 2rem;margin:2.5rem 0;}
+.toc-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--ink-2);}
+.toc ol{padding-left:1.4rem;margin:0;}
+.toc li{margin-bottom:.35rem;}
+.toc a{color:var(--blue);text-decoration:none;font-size:.92rem;transition:color .2s;}
+.toc a:hover{color:var(--accent);}
+.story{background:var(--paper-3);border-radius:10px;padding:1.8rem 2rem;margin:2rem 0;border-left:4px solid var(--accent);}
+.story-lbl{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:.8rem;}
+.hr{border:none;border-top:1px solid var(--rule);margin:3rem 0;position:relative;}
+.hr::after{content:'✦';position:absolute;top:-.7rem;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 .6rem;color:var(--rule);font-size:.8rem;}
+footer{text-align:center;padding:3rem 2rem;border-top:1px solid var(--rule);color:var(--ink-4);font-size:.85rem;}
+footer strong{color:var(--ink-3);}
+@media(max-width:640px){.cmp{grid-template-columns:1fr;}.nav-links{display:none;}h1{font-size:2rem;}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav>
+  <span class="nav-brand">Docker for Beginners</span>
+  <div class="nav-links">
+    <a href="#old-way">Old way</a>
+    <a href="#solution">Solution</a>
+    <a href="#image">Images</a>
+    <a href="#dockerfile">Dockerfile</a>
+    <a href="#commands">Commands</a>
+    <a href="#ports">Ports</a>
+    <a href="#compose">Compose</a>
+    <a href="#debug">Debugging</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <span class="hero-tag">Beginner Guide</span>
+  <h1>Docker for Beginners —<br><em>The Mental Models</em><br>That Actually Stick</h1>
+  <p class="hero-sub">Not another list of commands. A story-first guide that builds intuition from the ground up — starting with the problem Docker was invented to solve.</p>
+  <div class="hero-meta">
+    <strong>12 min read</strong>
+    <div class="dot"></div>
+    <span>Containers · DevOps · Beginner</span>
+    <div class="dot"></div>
+    <span>Working examples throughout</span>
+  </div>
+</div>
+
+<div class="article-body">
+
+<div class="toc">
+  <div class="toc-title">In this article</div>
+  <ol>
+    <li><a href="#old-way">The old way — "It works on my machine"</a></li>
+    <li><a href="#solution">The solution — ship the environment</a></li>
+    <li><a href="#image">Image vs Container — blueprint and instance</a></li>
+    <li><a href="#dockerfile">How a Dockerfile actually works</a></li>
+    <li><a href="#run-cmd">RUN vs CMD — the most confused pair</a></li>
+    <li><a href="#commands">Essential commands</a></li>
+    <li><a href="#ports">Ports and volumes</a></li>
+    <li><a href="#compose">Docker Compose — when one container isn't enough</a></li>
+    <li><a href="#secrets">Secrets and environment variables</a></li>
+    <li><a href="#debug">Debugging flow</a></li>
+    <li><a href="#next">What comes next</a></li>
+  </ol>
+</div>
+
+<!-- ── SECTION 0 ── -->
+<h2 id="old-way"><span class="num">Section 0</span>The old way — "It works on my machine"</h2>
+
+<p>Let me tell you a story you've probably lived.</p>
+
+<div class="story">
+  <div class="story-lbl">A familiar scene</div>
+  <p>Sarah spends three days building a Node.js API. It runs perfectly on her MacBook. She pushes the code to GitHub and sends the link to her teammate Ahmed.</p>
+  <p style="margin-top:1rem">Ahmed clones the repo, runs <code>npm install</code>, then <code>node app.js</code>. Nothing works.</p>
+  <p style="margin-top:1rem">Sarah is on Node 18. Ahmed is on Node 14. Sarah's app uses a global package she installed months ago and forgot about. Ahmed's machine is Windows; Sarah's path separators are Unix-style. There's a native dependency that compiles differently on each OS.</p>
+  <p style="margin-top:1rem"><strong>They spend two hours debugging setup. Zero lines of actual code written.</strong></p>
+</div>
+
+<p>This is the "works on my machine" problem. And it's not a small annoyance — it's a fundamental flaw in how software has been shared for decades. When you share source code, you're sharing <em>instructions</em> that assume the recipient has the exact same environment as you — same OS, same runtime version, same global tools, same system libraries. That assumption is almost always wrong.</p>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">0</div><div class="vs-title">Section summary — The old way</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 210" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <!-- Sarah -->
+      <rect x="20" y="30" width="185" height="158" rx="10" fill="#f2ece0" stroke="#d4c8b0" stroke-width="1"/>
+      <text x="112" y="54" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#7a6a55" font-weight="600">Sarah's MacBook</text>
+      <rect x="36" y="66" width="153" height="26" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="112" y="83" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">Node 18</text>
+      <rect x="36" y="98" width="153" height="26" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="112" y="115" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">global-pkg installed</text>
+      <rect x="36" y="130" width="153" height="26" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="112" y="147" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">macOS / Unix paths</text>
+      <text x="112" y="180" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a5c2e">✓ Works perfectly</text>
+      <!-- Arrow + label -->
+      <line x1="205" y1="109" x2="268" y2="109" stroke="#d4c8b0" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a0)"/>
+      <text x="236" y="101" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">source code only</text>
+      <!-- GitHub -->
+      <rect x="278" y="80" width="104" height="58" rx="8" fill="#1a1208" stroke="#3d3020" stroke-width="1"/>
+      <text x="330" y="106" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#e8dfc8">git push</text>
+      <text x="330" y="124" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#6b5f4a">no env inside</text>
+      <!-- Arrow out -->
+      <line x1="382" y1="109" x2="448" y2="109" stroke="#d4c8b0" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a0)"/>
+      <text x="415" y="101" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">source code only</text>
+      <!-- Ahmed -->
+      <rect x="455" y="30" width="185" height="158" rx="10" fill="#f2ece0" stroke="#d4c8b0" stroke-width="1"/>
+      <text x="547" y="54" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#7a6a55" font-weight="600">Ahmed's Windows PC</text>
+      <rect x="471" y="66" width="153" height="26" rx="4" fill="#fce8e8" stroke="#f08080" stroke-width="0.5"/>
+      <text x="547" y="83" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a1a1a">Node 14 ← wrong</text>
+      <rect x="471" y="98" width="153" height="26" rx="4" fill="#fce8e8" stroke="#f08080" stroke-width="0.5"/>
+      <text x="547" y="115" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a1a1a">pkg missing</text>
+      <rect x="471" y="130" width="153" height="26" rx="4" fill="#fce8e8" stroke="#f08080" stroke-width="0.5"/>
+      <text x="547" y="147" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a1a1a">Windows paths</text>
+      <text x="547" y="180" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#8a1a1a">✗ Broken</text>
+    </svg>
+    <p>Sharing source code shares instructions, not the environment. Different machines, different results.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 1 ── -->
+<h2 id="solution"><span class="num">Section 1</span>The solution — ship the environment, not just the code</h2>
+
+<p>What if instead of sending Sarah's code and hoping Ahmed has the right setup, you could send the <em>entire environment</em> — Node 18, the global package, the exact filesystem, the right OS libraries — all packed into a single portable box?</p>
+
+<p>That box would run identically on Ahmed's Windows machine, on a Linux server, on a CI pipeline, on any cloud provider. Because you're not sending code anymore. You're sending <strong>the machine that runs the code.</strong></p>
+
+<blockquote><p>"Docker doesn't fix your code. It fixes the gap between the environment where code was written and the environment where it runs."</p></blockquote>
+
+<p>Unlike a virtual machine — which emulates an entire computer including its own OS kernel — a container shares the host OS kernel and only packages what's different: your runtime, your libraries, your app. This makes containers start in milliseconds and take megabytes instead of gigabytes.</p>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">1</div><div class="vs-title">Section summary — Container vs VM</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 230" xmlns="http://www.w3.org/2000/svg">
+      <!-- VM -->
+      <text x="160" y="20" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#8a1a1a" font-weight="600">Virtual Machine</text>
+      <rect x="20" y="30" width="280" height="188" rx="8" fill="#f2ece0" stroke="#d4c8b0" stroke-width="1"/>
+      <rect x="30" y="40" width="260" height="32" rx="4" fill="#d4c8b0"/>
+      <text x="160" y="61" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#3d3020">Host OS</text>
+      <rect x="30" y="78" width="260" height="32" rx="4" fill="#b8a898"/>
+      <text x="160" y="99" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a1208">Hypervisor</text>
+      <rect x="30" y="116" width="120" height="88" rx="4" fill="#e8dfc8" stroke="#b8a898" stroke-width="0.5"/>
+      <text x="90" y="136" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#7a6a55">Guest OS</text>
+      <rect x="40" y="144" width="100" height="22" rx="3" fill="#f2ece0"/>
+      <text x="90" y="159" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#3d3020">Runtime + App</text>
+      <rect x="158" y="116" width="120" height="88" rx="4" fill="#e8dfc8" stroke="#b8a898" stroke-width="0.5"/>
+      <text x="218" y="136" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#7a6a55">Guest OS</text>
+      <rect x="168" y="144" width="100" height="22" rx="3" fill="#f2ece0"/>
+      <text x="218" y="159" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#3d3020">Runtime + App</text>
+      <text x="160" y="218" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#8a1a1a">Heavy — GBs, minutes to start</text>
+      <!-- Divider -->
+      <line x1="330" y1="22" x2="330" y2="218" stroke="#d4c8b0" stroke-width="1" stroke-dasharray="4 3"/>
+      <!-- Docker -->
+      <text x="500" y="20" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#1a5c2e" font-weight="600">Docker Containers</text>
+      <rect x="360" y="30" width="280" height="188" rx="8" fill="#f2ece0" stroke="#d4c8b0" stroke-width="1"/>
+      <rect x="370" y="40" width="260" height="32" rx="4" fill="#d4c8b0"/>
+      <text x="500" y="61" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#3d3020">Host OS kernel (shared)</text>
+      <rect x="370" y="78" width="260" height="32" rx="4" fill="#a8d8a8"/>
+      <text x="500" y="99" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">Docker Engine</text>
+      <rect x="370" y="116" width="78" height="88" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="409" y="152" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c2e">App A</text>
+      <rect x="454" y="116" width="78" height="88" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="493" y="152" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c2e">App B</text>
+      <rect x="538" y="116" width="78" height="88" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="577" y="152" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c2e">App C</text>
+      <text x="500" y="218" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a5c2e">Light — MBs, milliseconds to start</text>
+    </svg>
+    <p>VMs emulate an entire machine per app. Containers share the host kernel — far lighter and faster.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 2 ── -->
+<h2 id="image"><span class="num">Section 2</span>Image vs Container — blueprint and instance</h2>
+
+<p>This is the first mental model you must own before anything else makes sense.</p>
+
+<p>Think of a <strong>Docker image</strong> like a blueprint for a house — it describes exactly what the house will look like, but it's not a house you can live in. It's frozen, read-only, and can be copied endlessly. A <strong>Docker container</strong> is the house built from that blueprint. It's running, alive, you can go inside it. And you can build ten identical houses from the same blueprint — ten containers from one image.</p>
+
+<pre><code><span class="c"># An image — frozen blueprint, nothing is running</span>
+docker build -t myapp .
+
+<span class="c"># A container — live running instance of that image</span>
+docker run myapp
+
+<span class="c"># Ten containers from one image — all identical at start</span>
+docker run <span class="f">--name</span> web1 myapp
+docker run <span class="f">--name</span> web2 myapp
+docker run <span class="f">--name</span> web3 myapp
+<span class="lbl">bash</span></code></pre>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">2</div><div class="vs-title">Section summary — Image vs Container</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <!-- Image layers -->
+      <text x="160" y="20" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#1a4a8a" font-weight="600">Image (read-only)</text>
+      <rect x="40" y="32" width="240" height="30" rx="6" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="160" y="51" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">App code  (layer 4 — top)</text>
+      <rect x="40" y="68" width="240" height="30" rx="6" fill="#dce8fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="160" y="87" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">npm install  (layer 3)</text>
+      <rect x="40" y="104" width="240" height="30" rx="6" fill="#cfdaf8" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="160" y="123" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">package.json  (layer 2)</text>
+      <rect x="40" y="140" width="240" height="30" rx="6" fill="#c2ccf4" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="160" y="159" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">node:18-alpine  (layer 1 — base)</text>
+      <text x="160" y="192" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a4a8a">Built once with docker build</text>
+      <text x="160" y="210" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#7a6a55">Frozen. Read-only. Shareable.</text>
+      <!-- Arrow -->
+      <line x1="294" y1="120" x2="348" y2="120" stroke="#c84b11" stroke-width="2" marker-end="url(#a2)"/>
+      <text x="320" y="110" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#c84b11">docker run</text>
+      <!-- Container -->
+      <text x="500" y="20" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#1a5c2e" font-weight="600">Container (running)</text>
+      <rect x="360" y="32" width="270" height="56" rx="6" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="1.5"/>
+      <text x="495" y="56" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">Writable layer (your changes)</text>
+      <text x="495" y="76" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">deleted when container stops</text>
+      <rect x="370" y="94" width="250" height="76" rx="6" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="0.5"/>
+      <text x="495" y="116" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">Image layers (shared, read-only)</text>
+      <text x="495" y="136" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">app code / npm install / node:18</text>
+      <text x="495" y="154" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">same bits as the image above</text>
+      <text x="495" y="192" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a5c2e">Created with docker run</text>
+      <text x="495" y="210" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#7a6a55">Live. Writable. Ephemeral.</text>
+    </svg>
+    <p>One image, many containers. The image stays frozen. Each container adds its own writable layer on top.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 3 ── -->
+<h2 id="dockerfile"><span class="num">Section 3</span>How a Dockerfile actually works</h2>
+
+<p>A Dockerfile is a plain text recipe. Each line is an instruction. Docker reads it top to bottom and executes each one to build a layer of the image.</p>
+
+<pre><code><span class="c"># Start from an existing image — Node 18 on Alpine Linux (tiny OS)</span>
+<span class="k">FROM</span> node:18-alpine
+
+<span class="c"># Set the working directory inside the container</span>
+<span class="k">WORKDIR</span> /app
+
+<span class="c"># Copy ONLY the dependency file first — critical (see below)</span>
+<span class="k">COPY</span> package.json package-lock.json ./
+
+<span class="c"># Install dependencies — this layer gets cached</span>
+<span class="k">RUN</span> npm install
+
+<span class="c"># Now copy the rest of the app code</span>
+<span class="k">COPY</span> . .
+
+<span class="c"># Document which port the app uses (doesn't open it)</span>
+<span class="k">EXPOSE</span> 3000
+
+<span class="c"># The command that runs when the container starts</span>
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"app.js"</span>]
+<span class="lbl">Dockerfile</span></code></pre>
+
+<h3>The layer caching trick — why order matters</h3>
+
+<p>Docker caches every layer. When you rebuild, it replays from the <strong>first layer that changed</strong> — and every layer after it.</p>
+
+<div class="cmp">
+  <div class="cmp-col">
+    <div class="cmp-hd bad">Bad order — 45s every rebuild</div>
+    <pre style="margin:0;border-radius:0"><code><span class="k">FROM</span> node:18-alpine
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> . .        <span class="er">← copies app.js</span>
+<span class="k">RUN</span> npm install <span class="er">← reruns always</span>
+<span class="k">CMD</span> [<span class="s">"node"</span>,<span class="s">"app.js"</span>]
+
+<span class="c"># Change one line in app.js</span>
+<span class="er"># npm install reruns: 45s</span></code></pre>
+  </div>
+  <div class="cmp-col">
+    <div class="cmp-hd good">Good order — 3s rebuilds</div>
+    <pre style="margin:0;border-radius:0"><code><span class="k">FROM</span> node:18-alpine
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> package.json ./ <span class="ok">← deps first</span>
+<span class="k">RUN</span> npm install      <span class="ok">← cached!</span>
+<span class="k">COPY</span> . .
+<span class="k">CMD</span> [<span class="s">"node"</span>,<span class="s">"app.js"</span>]
+
+<span class="c"># Change one line in app.js</span>
+<span class="ok"># npm install skipped: 3s</span></code></pre>
+  </div>
+</div>
+
+<div class="callout ci"><div class="ct">The rule</div><p>Put what changes <em>least</em> at the top. Put what changes <em>most</em> at the bottom. Docker replays every layer after the first change — so push changes as far down as possible.</p></div>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">3</div><div class="vs-title">Section summary — Dockerfile and layer caching</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 190" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <text x="20" y="18" font-family="'Source Serif 4',serif" font-size="12" fill="#7a6a55" font-weight="600">You change app.js →</text>
+      <rect x="20" y="28" width="188" height="24" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="114" y="44" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">FROM node:18-alpine  ✓ cached</text>
+      <rect x="20" y="58" width="188" height="24" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="114" y="74" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">WORKDIR /app         ✓ cached</text>
+      <rect x="20" y="88" width="188" height="24" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="114" y="104" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">COPY package.json    ✓ cached</text>
+      <rect x="20" y="118" width="188" height="24" rx="4" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="114" y="134" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">RUN npm install      ✓ cached</text>
+      <rect x="20" y="148" width="188" height="24" rx="4" fill="#fce8e8" stroke="#f08080" stroke-width="1"/>
+      <text x="114" y="164" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a1a1a">COPY . .             ✗ reruns</text>
+      <line x1="220" y1="95" x2="278" y2="95" stroke="#d4c8b0" stroke-width="1" marker-end="url(#a3)"/>
+      <rect x="290" y="28" width="348" height="58" rx="8" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="1"/>
+      <text x="464" y="54" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#1a5c2e" font-weight="600">Only 1 layer replays → ~3 seconds</text>
+      <text x="464" y="74" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#7a6a55">npm install skipped entirely</text>
+      <rect x="290" y="108" width="348" height="58" rx="8" fill="#fce8e8" stroke="#f08080" stroke-width="1"/>
+      <text x="464" y="134" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#8a1a1a" font-weight="600">Bad order → ~45 seconds</text>
+      <text x="464" y="154" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#7a6a55">npm install reruns on every change</text>
+    </svg>
+    <p>Correct layer ordering is the difference between a 3-second and 45-second build on every single code change.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 4 ── -->
+<h2 id="run-cmd"><span class="num">Section 4</span>RUN vs CMD — the most confused pair</h2>
+
+<p>Every beginner confuses these. They look similar but happen at completely different moments.</p>
+<ul>
+  <li><strong>RUN</strong> executes at <em>build time</em> — when you run <code>docker build</code>. The result is baked into an image layer.</li>
+  <li><strong>CMD</strong> executes at <em>start time</em> — when you run <code>docker run</code>. It's the command that boots your application.</li>
+</ul>
+
+<pre><code><span class="k">FROM</span> node:18-alpine
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> . .
+
+<span class="c"># BUILD TIME — runs during docker build, result saved as a layer</span>
+<span class="k">RUN</span> npm install
+<span class="k">RUN</span> echo <span class="s">"Dependencies installed"</span>
+
+<span class="c"># START TIME — runs when someone does docker run</span>
+<span class="k">CMD</span> [<span class="s">"node"</span>, <span class="s">"app.js"</span>]
+<span class="c"># App is NOT running yet — image is still just a blueprint</span>
+<span class="lbl">Dockerfile</span></code></pre>
+
+<div class="callout cw"><div class="ct">Common mistake</div><p>Beginners sometimes think their app is running after <code>docker build</code>. It isn't. The image is built — but nothing is alive until <code>docker run</code> fires <code>CMD</code>.</p></div>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">4</div><div class="vs-title">Section summary — RUN vs CMD</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="40" y="24" width="240" height="88" rx="8" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="160" y="52" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#1a4a8a" font-weight="600">docker build</text>
+      <text x="160" y="74" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a4a8a">RUN executes here</text>
+      <text x="160" y="96" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">result baked into layer</text>
+      <line x1="292" y1="68" x2="340" y2="68" stroke="#c84b11" stroke-width="2"/>
+      <polygon points="340,62 352,68 340,74" fill="#c84b11"/>
+      <text x="316" y="58" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#c84b11">image ready</text>
+      <rect x="364" y="24" width="256" height="88" rx="8" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="1"/>
+      <text x="492" y="52" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="13" fill="#1a5c2e" font-weight="600">docker run</text>
+      <text x="492" y="74" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#1a5c2e">CMD executes here</text>
+      <text x="492" y="96" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">app is now alive</text>
+      <text x="160" y="132" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#7a6a55">Build time</text>
+      <text x="492" y="132" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#7a6a55">Start time</text>
+    </svg>
+    <p>RUN happens once at build — frozen into the image. CMD happens every time a container starts from that image.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 5 ── -->
+<h2 id="commands"><span class="num">Section 5</span>Essential commands — the ones you'll use every day</h2>
+
+<p>You don't need to memorize every Docker command. These cover 95% of real work.</p>
+
+<h3>Images</h3>
+<table class="tbl">
+  <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>docker build -t myapp .</td><td>Build image from Dockerfile in current dir. <code>-t</code> gives it a name.</td></tr>
+    <tr><td>docker pull nginx</td><td>Download an existing image from Docker Hub.</td></tr>
+    <tr><td>docker images</td><td>List all images stored on your machine.</td></tr>
+    <tr><td>docker rmi myapp</td><td>Delete an image. Fails if a container still uses it.</td></tr>
+  </tbody>
+</table>
+
+<h3>Containers</h3>
+<pre><code><span class="c"># Run detached (-d), map port, give it a name</span>
+docker run <span class="f">-d</span> <span class="f">-p</span> 8080:3000 <span class="f">--name</span> web myapp
+
+<span class="c"># List running containers</span>
+docker ps
+
+<span class="c"># List ALL containers (including stopped) — always use this first</span>
+docker ps <span class="f">-a</span>
+
+<span class="c"># Stop a running container gracefully (SIGTERM)</span>
+docker stop web
+
+<span class="c"># Delete a stopped container</span>
+docker rm web
+
+<span class="c"># Auto-delete when it stops — great for one-off tasks</span>
+docker run <span class="f">--rm</span> myapp
+<span class="lbl">bash</span></code></pre>
+
+<h3>Debugging</h3>
+<pre><code><span class="c"># Stream live logs — first stop when something breaks</span>
+docker logs <span class="f">-f</span> web
+
+<span class="c"># Open a shell inside a running container</span>
+docker exec <span class="f">-it</span> web sh
+
+<span class="c"># Full config dump — network, mounts, env vars, everything</span>
+docker inspect web
+<span class="lbl">bash</span></code></pre>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">5</div><div class="vs-title">Section summary — Essential commands</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 170" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="20" width="192" height="130" rx="8" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="116" y="46" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a4a8a" font-weight="600">Images</text>
+      <text x="116" y="70" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">docker build</text>
+      <text x="116" y="90" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">docker pull</text>
+      <text x="116" y="110" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">docker images</text>
+      <text x="116" y="130" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">docker rmi</text>
+      <text x="116" y="152" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">blueprint management</text>
+      <rect x="234" y="20" width="192" height="130" rx="8" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="1"/>
+      <text x="330" y="46" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a5c2e" font-weight="600">Containers</text>
+      <text x="330" y="70" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">docker run</text>
+      <text x="330" y="90" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">docker ps / ps -a</text>
+      <text x="330" y="110" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">docker stop</text>
+      <text x="330" y="130" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">docker rm</text>
+      <text x="330" y="152" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">lifecycle management</text>
+      <rect x="448" y="20" width="192" height="130" rx="8" fill="#fdf8e8" stroke="#f0d878" stroke-width="1"/>
+      <text x="544" y="46" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#8a6200" font-weight="600">Debugging</text>
+      <text x="544" y="70" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a6200">docker logs -f</text>
+      <text x="544" y="90" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a6200">docker exec -it sh</text>
+      <text x="544" y="110" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a6200">docker inspect</text>
+      <text x="544" y="130" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a6200">docker stats</text>
+      <text x="544" y="152" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">when things break</text>
+    </svg>
+    <p>Three families of commands. Images for blueprints, containers for running instances, debug tools for when something breaks.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 6 ── -->
+<h2 id="ports"><span class="num">Section 6</span>Ports and volumes — connecting to the outside world</h2>
+
+<p>Containers are completely isolated by default. Your app running on port 3000 inside a container is invisible from your browser. Ports and volumes are the two bridges out.</p>
+
+<h3>Port mapping</h3>
+<p>The format is always <code>-p host:container</code>. Left side is your machine, right side is inside the container.</p>
+
+<pre><code><span class="c"># Traffic on localhost:8080 → forwarded into container on port 3000</span>
+docker run <span class="f">-p</span> 8080:3000 myapp
+
+<span class="c"># EXPOSE in Dockerfile is documentation only — this is what opens the port</span>
+<span class="c"># -p 8080:3000 means: host:container, always left=host, right=container</span>
+<span class="lbl">bash</span></code></pre>
+
+<h3>Volumes — persisting data</h3>
+<p>Containers are <em>ephemeral</em> — stop one and any files written inside it are gone forever. Volumes solve this by mounting a real folder from your host machine into the container.</p>
+
+<pre><code><span class="c"># Bind mount — link host folder directly to container path</span>
+docker run <span class="f">-v</span> ./data:/app/data myapp
+
+<span class="c"># Live development — code changes appear inside container instantly</span>
+docker run <span class="f">-v</span> ./:/app <span class="f">-p</span> 3000:3000 myapp
+
+<span class="c"># Named volume — managed by Docker, survives container deletion</span>
+docker run <span class="f">-v</span> pgdata:/var/lib/postgresql/data postgres:15
+<span class="lbl">bash</span></code></pre>
+
+<div class="callout cs"><div class="ct">Live development trick</div><p>Mount your source with <code>-v ./:/app</code> and use a hot-reload tool like <code>nodemon</code> or Flask's <code>debug=True</code>. Code changes appear inside the container instantly — no rebuild needed.</p></div>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">6</div><div class="vs-title">Section summary — Ports and volumes</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 190" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <rect x="20" y="20" width="620" height="156" rx="10" fill="none" stroke="#d4c8b0" stroke-width="1" stroke-dasharray="6 3"/>
+      <text x="42" y="40" font-family="'Source Serif 4',serif" font-size="11" fill="#7a6a55">Your machine (host)</text>
+      <!-- Container -->
+      <rect x="220" y="50" width="220" height="112" rx="8" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="330" y="72" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a4a8a" font-weight="600">Container</text>
+      <rect x="238" y="82" width="184" height="30" rx="4" fill="#cfdaf8" stroke="#b8d0f0" stroke-width="0.5"/>
+      <text x="330" y="101" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">App on :3000</text>
+      <rect x="238" y="118" width="184" height="30" rx="4" fill="#dce8fc" stroke="#b8d0f0" stroke-width="0.5"/>
+      <text x="330" y="137" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">/app/data (inside)</text>
+      <!-- Browser -->
+      <rect x="38" y="82" width="148" height="30" rx="6" fill="#f2ece0" stroke="#d4c8b0" stroke-width="0.5"/>
+      <text x="112" y="101" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#3d3020">Browser :8080</text>
+      <!-- Port arrow -->
+      <line x1="186" y1="97" x2="236" y2="97" stroke="#c84b11" stroke-width="1.5" marker-end="url(#a6)"/>
+      <text x="210" y="88" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#c84b11">-p 8080:3000</text>
+      <!-- Disk -->
+      <rect x="468" y="118" width="148" height="30" rx="6" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="542" y="137" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="11" fill="#1a5c2e">./data (on disk)</text>
+      <!-- Volume arrows -->
+      <line x1="422" y1="130" x2="466" y2="130" stroke="#1a5c2e" stroke-width="1.5" marker-end="url(#a6)"/>
+      <line x1="466" y1="138" x2="422" y2="138" stroke="#1a5c2e" stroke-width="1.5" marker-end="url(#a6)"/>
+      <text x="444" y="118" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#1a5c2e">-v ./data:/app/data</text>
+    </svg>
+    <p>Ports let traffic reach your app. Volumes share files between host and container. Without them the container is a sealed box.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 7 ── -->
+<h2 id="compose"><span class="num">Section 7</span>Docker Compose — when one container isn't enough</h2>
+
+<p>Real apps are never just one container. A typical web application needs a backend, a database, maybe a cache. Running each with <code>docker run</code> — remembering all the flags, in the right order, every time — is painful.</p>
+
+<p>Docker Compose solves this. A single <code>docker-compose.yml</code> file describes your entire stack. One command starts everything. One command stops everything.</p>
+
+<pre><code><span class="ac">services:</span>
+
+  <span class="k">app:</span>
+    build: .                       <span class="c"># build from local Dockerfile</span>
+    env_file: [.env]               <span class="c"># load all vars from .env file</span>
+    ports: [<span class="s">"8080:3000"</span>]
+    volumes: [./:/app]             <span class="c"># live code binding</span>
+    depends_on: [postgres]         <span class="c"># start db first</span>
+
+  <span class="k">postgres:</span>
+    image: postgres:15             <span class="c"># pull from Docker Hub</span>
+    environment:
+      POSTGRES_PASSWORD: <span class="s">"secret"</span>
+      POSTGRES_DB: <span class="s">"myapp"</span>
+    volumes:
+      - pgdata:/var/lib/postgresql/data   <span class="c"># persist data</span>
+
+<span class="ac">volumes:</span>
+  pgdata:                          <span class="c"># named volume — survives compose down</span>
+<span class="lbl">docker-compose.yml</span></code></pre>
+
+<pre><code><span class="c"># Start everything detached</span>
+docker compose up <span class="f">-d</span>
+
+<span class="c"># Stop everything — data is safe in named volume</span>
+docker compose down
+
+<span class="c"># Stop AND delete volumes — data is GONE</span>
+docker compose down <span class="f">-v</span>
+
+<span class="c"># Stream logs from one service</span>
+docker compose logs <span class="f">-f</span> app
+<span class="lbl">bash</span></code></pre>
+
+<div class="pq">"One service, one container. Compose is just those <code>docker run</code> commands written down once."</div>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">7</div><div class="vs-title">Section summary — Docker Compose</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 180" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <!-- YAML file -->
+      <rect x="20" y="20" width="152" height="140" rx="8" fill="#f2ece0" stroke="#d4c8b0" stroke-width="1"/>
+      <text x="96" y="44" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#3d3020" font-weight="500">compose.yml</text>
+      <rect x="34" y="56" width="124" height="22" rx="3" fill="#1a1208"/>
+      <text x="96" y="71" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#e8dfc8">services:</text>
+      <rect x="34" y="84" width="124" height="20" rx="3" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="0.5"/>
+      <text x="96" y="98" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a4a8a">app: build .</text>
+      <rect x="34" y="110" width="124" height="20" rx="3" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="0.5"/>
+      <text x="96" y="124" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c2e">postgres: image</text>
+      <rect x="34" y="136" width="124" height="20" rx="3" fill="#fdf8e8" stroke="#f0d878" stroke-width="0.5"/>
+      <text x="96" y="150" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a6200">volumes: pgdata</text>
+      <!-- Arrow -->
+      <line x1="174" y1="90" x2="218" y2="90" stroke="#c84b11" stroke-width="2" marker-end="url(#a7)"/>
+      <text x="196" y="80" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#c84b11">up -d</text>
+      <!-- Running stack -->
+      <rect x="228" y="20" width="414" height="140" rx="8" fill="#f2ece0" stroke="#d4c8b0" stroke-width="1" stroke-dasharray="5 3"/>
+      <text x="435" y="40" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">Auto shared network — services talk by name</text>
+      <rect x="244" y="52" width="172" height="92" rx="6" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="330" y="76" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a4a8a" font-weight="600">app</text>
+      <text x="330" y="96" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">Node.js :3000</text>
+      <text x="330" y="116" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">host: 'postgres'</text>
+      <text x="330" y="132" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">just works</text>
+      <rect x="428" y="52" width="196" height="92" rx="6" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="1"/>
+      <text x="526" y="76" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a5c2e" font-weight="600">postgres</text>
+      <text x="526" y="96" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">Postgres :5432</text>
+      <text x="526" y="116" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">data in pgdata</text>
+      <text x="526" y="132" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">survives restart</text>
+    </svg>
+    <p>One file. One command. The full stack is up. Containers auto-discover each other using the service name as hostname.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 8 ── -->
+<h2 id="secrets"><span class="num">Section 8</span>Secrets and environment variables</h2>
+
+<p>Never hardcode passwords, API keys, or any secret directly in your <code>docker-compose.yml</code>. If that file reaches GitHub — even in a private repo — you're one misconfigured permission away from a leak. Git history never forgets.</p>
+
+<pre><code><span class="c"># .env — create this, never commit it</span>
+POSTGRES_PASSWORD=mysecretpassword
+POSTGRES_DB=myapp
+API_KEY=sk-abc123
+<span class="lbl">.env</span></code></pre>
+
+<pre><code><span class="c"># .gitignore — add these lines</span>
+.env
+*.env
+.env.local
+.env.production
+<span class="lbl">.gitignore</span></code></pre>
+
+<pre><code><span class="ac">services:</span>
+  <span class="k">app:</span>
+    build: .
+    env_file: [.env]     <span class="c"># loads every var from .env into the container</span>
+
+  <span class="k">postgres:</span>
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: <span class="s">${POSTGRES_PASSWORD}</span>  <span class="c"># substituted from .env</span>
+<span class="lbl">docker-compose.yml</span></code></pre>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">8</div><div class="vs-title">Section summary — Secrets and env vars</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 140" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <rect x="20" y="20" width="160" height="100" rx="8" fill="#fce8e8" stroke="#f08080" stroke-width="1"/>
+      <text x="100" y="44" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#8a1a1a" font-weight="500">.env</text>
+      <text x="100" y="66" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a1a1a">DB_PASS=secret</text>
+      <text x="100" y="84" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#8a1a1a">API_KEY=sk-abc</text>
+      <text x="100" y="112" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#8a1a1a">NEVER commit</text>
+      <rect x="200" y="20" width="160" height="100" rx="8" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="1"/>
+      <text x="280" y="44" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="12" fill="#1a5c2e" font-weight="500">.gitignore</text>
+      <text x="280" y="66" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">.env</text>
+      <text x="280" y="84" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a5c2e">*.env</text>
+      <text x="280" y="112" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#1a5c2e">Always commit</text>
+      <line x1="372" y1="70" x2="418" y2="70" stroke="#c84b11" stroke-width="1.5" marker-end="url(#a8)"/>
+      <text x="395" y="61" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#c84b11">env_file:</text>
+      <rect x="428" y="20" width="212" height="100" rx="8" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="534" y="44" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="12" fill="#1a4a8a" font-weight="600">Container env</text>
+      <text x="534" y="66" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">DB_PASS=secret ✓</text>
+      <text x="534" y="84" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="10" fill="#1a4a8a">API_KEY=sk-abc ✓</text>
+      <text x="534" y="112" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="10" fill="#7a6a55">injected at runtime</text>
+    </svg>
+    <p>Secrets live in .env. The .gitignore keeps .env off GitHub. The container gets them at runtime — never baked into the image.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 9 ── -->
+<h2 id="debug"><span class="num">Section 9</span>Debugging flow — what to do when it breaks</h2>
+
+<p>Something will break. The container won't start, the port won't respond, the app crashes silently. Here's the exact sequence to diagnose any Docker problem — follow it every time.</p>
+
+<pre><code><span class="c"># Step 1 — Find the container and check its status</span>
+docker ps <span class="f">-a</span>
+<span class="c"># STATUS: "Up"? "Exited (1)"? "Restarting"? — each tells you something</span>
+
+<span class="c"># Step 2 — Read what the app is saying</span>
+docker logs <span class="f">-f</span> &lt;container-name&gt;
+<span class="c"># Most errors are obvious here: wrong port, missing env var, crash trace</span>
+
+<span class="c"># Step 3 — Get inside the container</span>
+docker exec <span class="f">-it</span> &lt;name&gt; sh
+<span class="c"># Now you're inside — poke around like it's a real server</span>
+
+<span class="c"># Step 4 — Verify the port is actually bound</span>
+netstat <span class="f">-tlnp</span> | grep 3000
+<span class="c"># Nothing? The app crashed or is listening on the wrong port</span>
+
+<span class="c"># Step 5 — Dump the full config</span>
+docker inspect &lt;name&gt;
+<span class="c"># Check: network settings, volume mounts, environment variables</span>
+<span class="lbl">bash</span></code></pre>
+
+<div class="vs">
+  <div class="vs-hd"><div class="vs-icon">9</div><div class="vs-title">Section summary — Debugging flow</div></div>
+  <div class="vs-body">
+    <svg viewBox="0 0 660 96" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="a9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <rect x="10" y="18" width="108" height="56" rx="6" fill="#fdf8e8" stroke="#f0d878" stroke-width="1"/>
+      <text x="64" y="42" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a6200">docker ps -a</text>
+      <text x="64" y="60" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">find the name</text>
+      <line x1="120" y1="46" x2="136" y2="46" stroke="#d4c8b0" stroke-width="1" marker-end="url(#a9)"/>
+      <rect x="138" y="18" width="108" height="56" rx="6" fill="#fce8e8" stroke="#f08080" stroke-width="1"/>
+      <text x="192" y="42" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a1a1a">docker logs -f</text>
+      <text x="192" y="60" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">read the error</text>
+      <line x1="248" y1="46" x2="264" y2="46" stroke="#d4c8b0" stroke-width="1" marker-end="url(#a9)"/>
+      <rect x="266" y="18" width="120" height="56" rx="6" fill="#e8f0fc" stroke="#b8d0f0" stroke-width="1"/>
+      <text x="326" y="42" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a4a8a">docker exec -it sh</text>
+      <text x="326" y="60" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">get inside</text>
+      <line x1="388" y1="46" x2="404" y2="46" stroke="#d4c8b0" stroke-width="1" marker-end="url(#a9)"/>
+      <rect x="406" y="18" width="108" height="56" rx="6" fill="#e8f5ec" stroke="#a8d8a8" stroke-width="1"/>
+      <text x="460" y="42" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#1a5c2e">netstat / lsof</text>
+      <text x="460" y="60" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">check port</text>
+      <line x1="516" y1="46" x2="532" y2="46" stroke="#d4c8b0" stroke-width="1" marker-end="url(#a9)"/>
+      <rect x="534" y="18" width="116" height="56" rx="6" fill="#f2ece0" stroke="#d4c8b0" stroke-width="1"/>
+      <text x="592" y="42" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#3d3020">docker inspect</text>
+      <text x="592" y="60" text-anchor="middle" font-family="'Source Serif 4',serif" font-size="9" fill="#7a6a55">full config</text>
+    </svg>
+    <p>Follow this sequence every single time. Most problems are caught at step 2 — reading the logs.</p>
+  </div>
+</div>
+
+<!-- ── SECTION 10 ── -->
+<h2 id="next"><span class="num">Section 10</span>What comes next</h2>
+
+<p>You now have the mental models that actually stick. Here's the natural progression from here:</p>
+
+<ul>
+  <li><strong>Docker Hub</strong> — push your image with <code>docker tag myapp username/myapp:1.0</code> and <code>docker push</code>. Always use explicit version tags. Never <code>:latest</code> — different machines pulling at different times may get different images.</li>
+  <li><strong>Networking</strong> — containers in the same Compose file talk automatically using service names as hostnames. Cross-stack communication needs a shared external network: <code>docker network create shared</code>.</li>
+  <li><strong>Kubernetes</strong> — once you can containerise an app and push it to a registry, you're ready. Kubernetes is an orchestrator that runs your containers at scale across many machines. Everything you learned here transfers directly.</li>
+</ul>
+
+<div class="callout cs"><div class="ct">Your first project</div><p>Take any app you've already built. Write a Dockerfile, build the image, run it with a volume and port mapping. Then add a database with Compose. That single project covers 80% of what you'll need in a real job on day one.</p></div>
+
+<div class="hr"></div>
+
+<p style="color:var(--ink-3);font-style:italic;font-size:.95rem">The mental models in this article were built through a real learning session — through questions, mistakes, and exercises rather than a textbook. That's why they stick.</p>
+
+</div>
+
+<footer>
+  <p><strong>Docker for Beginners</strong> — A story-first guide to containers</p>
+  <p style="margin-top:.5rem">Written for humans who learn by understanding, not memorising</p>
+</footer>
+
+<script>
+const bar = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = Math.min(pct, 100) + '%';
+});
+</script>
+</body>
+</html>
